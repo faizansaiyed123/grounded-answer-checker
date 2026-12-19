@@ -8,6 +8,7 @@ from alembic import context
 
 from app.core.config import settings
 from app.db.models.base import Base
+from app.db.models import verification  # noqa: F401  register models with Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
