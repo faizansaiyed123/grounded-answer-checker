@@ -20,7 +20,7 @@ def _client_with_fake_provider():
 def test_check_endpoint_happy_path():
     client = _client_with_fake_provider()
     response = client.post(
-        "/api/v1/check",
+        "/api/check",
         json={
             "context": "Acme was founded in 2015 and is headquartered in Mumbai.",
             "answer": "Acme was founded in 2015 and is headquartered in Delhi.",
@@ -37,7 +37,7 @@ def test_check_endpoint_happy_path():
 def test_check_endpoint_missing_context():
     client = _client_with_fake_provider()
     response = client.post(
-        "/api/v1/check",
+        "/api/check",
         json={"answer": "some answer"},
     )
     assert response.status_code == 422
@@ -46,7 +46,7 @@ def test_check_endpoint_missing_context():
 def test_check_endpoint_empty_answer():
     client = _client_with_fake_provider()
     response = client.post(
-        "/api/v1/check",
+        "/api/check",
         json={"context": "some context", "answer": ""},
     )
     assert response.status_code == 422
@@ -55,7 +55,7 @@ def test_check_endpoint_empty_answer():
 def test_check_endpoint_wrong_type():
     client = _client_with_fake_provider()
     response = client.post(
-        "/api/v1/check",
+        "/api/check",
         json={"context": 123, "answer": "answer"},
     )
     assert response.status_code == 422

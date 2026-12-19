@@ -44,10 +44,10 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     )
 
 
-@app.get("/api/v1/health", tags=["health"])
+@app.get("/api/health", tags=["health"])
 def health() -> dict[str, str]:
     """Return application alive status."""
     return {"status": "ok"}
 
 
-app.include_router(check_router, prefix="/api/v1")
+app.include_router(check_router, prefix="/api")
