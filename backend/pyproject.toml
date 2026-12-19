@@ -5,6 +5,7 @@ description = "Grounded Answer Checker - API-first verification layer for AI-gen
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115.0",
+    "httpx>=0.28.0",
     "pydantic>=2.9.0",
     "uvicorn[standard]>=0.32.0",
 ]
@@ -13,7 +14,6 @@ dependencies = [
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.26.0",
-    "httpx>=0.28.0",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
 ]
