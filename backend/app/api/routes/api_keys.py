@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routes.auth import _get_current_user
+from app.api.dependencies import get_current_user
 from app.core.security import generate_api_key
 from app.db.models.api_key import APIKey
 from app.db.models.user import User
@@ -23,7 +23,7 @@ router = APIRouter()
 async def create_api_key(
     body: APIKeyCreateRequest,
     session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(_get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> APIKeyCreateResponse:
     """Create a new API key. The full raw key is returned only once."""
     full_key, key_prefix, key_hash = generate_api_key()
@@ -55,7 +55,7 @@ async def create_api_key(
 @router.get("/api-keys", response_model=list[APIKeyResponse], tags=["api-keys"])
 async def list_api_keys(
     session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(_get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> list[APIKeyResponse]:
     """List metadata for the current user's API keys (no raw keys)."""
     result = await session.execute(
@@ -80,7 +80,7 @@ async def list_api_keys(
 async def revoke_api_key(
     api_key_id: str,
     session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(_get_current_user),
+    current_user: User = Depends(get_current_user),
 ) -> dict[str, str]:
     """Revoke an API key."""
     try:
