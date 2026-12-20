@@ -8,6 +8,7 @@ from sqlalchemy.sql import func
 from app.db.models.base import Base
 
 if TYPE_CHECKING:
+    from app.db.models.api_key import APIKey
     from app.db.models.refresh_session import RefreshSession
 
 
@@ -21,5 +22,8 @@ class User(Base):
     created_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     refresh_sessions: Mapped[list["RefreshSession"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    api_keys: Mapped[list["APIKey"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
