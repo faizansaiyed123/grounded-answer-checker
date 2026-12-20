@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -8,6 +10,8 @@ from jose import JWTError, jwt  # type: ignore[import-untyped]
 from app.core.config import settings
 
 _pw_hasher = argon2.PasswordHasher()
+
+API_KEY_PREFIX = "gac_live_"
 
 
 def hash_password(password: str) -> str:
@@ -53,3 +57,25 @@ def decode_token(token: str) -> dict | None:
         return jwt.decode(token, settings.JWT_SECRET, algorithms=["HS256"])  # type: ignore[no-any-return]
     except JWTError:
         return None
+
+
+def generate_api_key() -> tuple[str, str, str]:
+    """Generate a new API key.
+
+    Returns:
+        (full_key, key_prefix, key_hash)
+        - full_key: the complete key shown to the user once (e.g. gac_live_abc...)
+        - key_prefix: first 12 chars for lookup/display
+        - key_hash: SHA-256 hash stored in the database
+    """
+    secret = secrets.token_hex(32)  # 64 hex chars
+    full_key = f"{API_KEY_PREFIX}{secret}"
+    key_prefix = full_key[:12]
+    key_hash = hashlib.sha256(full_key.encode()).hexdigest()
+    return full_key, key_prefix, key_hash
+
+
+def verify_api_key(full_key: str, key_hash: str) -> bool:
+    """Verify an API key against its stored hash."""
+    expected = hashlib.sha256(full_key.encode()).hexdigest()
+    return expected == key_hash

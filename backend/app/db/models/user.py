@@ -10,6 +10,7 @@ from app.db.models.base import Base
 if TYPE_CHECKING:
     from app.db.models.api_key import APIKey
     from app.db.models.refresh_session import RefreshSession
+    from app.db.models.verification import VerificationRequest
 
 
 class User(Base):
@@ -25,5 +26,8 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
     api_keys: Mapped[list["APIKey"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    verification_requests: Mapped[list["VerificationRequest"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )

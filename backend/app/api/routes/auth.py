@@ -32,42 +32,42 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+async def get_current_user_optional(
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+) -> User | None:
+    """Authenticate via session token. Returns the user or None."""
+    authorization = request.headers.get("authorization")
+    if authorization is None or not authorization.startswith("Bearer "):
+        return None
+    token = authorization[len("Bearer ") :]
+    payload = decode_token(token)
+    if payload is None or payload.get("type") != "access":
+        return None
+    user_id = payload.get("sub")
+    if user_id is None:
+        return None
+    try:
+        user_uuid = UUID(user_id)
+    except (ValueError, AttributeError):
+        return None
+    result = await session.execute(select(User).where(User.id == user_uuid))
+    user = result.scalar_one_or_none()
+    if user is None or not user.is_active:
+        return None
+    return user
+
+
 async def _get_current_user(
     request: Request,
     session: AsyncSession = Depends(get_session),
 ) -> User:
-    authorization = request.headers.get("authorization")
-    if authorization is None or not authorization.startswith("Bearer "):
+    """Authenticate via session token. Raises 401 if not authenticated."""
+    user = await get_current_user_optional(request, session)
+    if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid authorization header",
-        )
-    token = authorization[len("Bearer ") :]
-    payload = decode_token(token)
-    if payload is None or payload.get("type") != "access":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired access token",
-        )
-    user_id = payload.get("sub")
-    if user_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-        )
-    try:
-        user_uuid = UUID(user_id)
-    except (ValueError, AttributeError):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-        )
-    result = await session.execute(select(User).where(User.id == user_uuid))
-    user = result.scalar_one_or_none()
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found or inactive",
+            detail="Authentication required",
         )
     return user
 

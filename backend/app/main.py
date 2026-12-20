@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.api.errors import AppError
+from app.api.routes.api_keys import router as api_keys_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.check import router as check_router
 from app.core.config import settings
@@ -53,3 +54,4 @@ def health() -> dict[str, str]:
 
 app.include_router(check_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
+app.include_router(api_keys_router, prefix="/api")

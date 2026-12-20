@@ -33,7 +33,9 @@ class VerificationService:
     def __init__(self, provider: AIProvider) -> None:
         self.provider = provider
 
-    async def verify(self, request: CheckRequest) -> CheckResponse:
+    async def verify(
+        self, request: CheckRequest, user_id: uuid.UUID | None = None
+    ) -> CheckResponse:
         claim_texts = extract_claim_texts(request.answer)
 
         # No verifiable claims -> cannot verify meaningfully.
@@ -81,7 +83,7 @@ class VerificationService:
         )
         verdict = calculate_verdict(result)
 
-        await self._persist(verdict, score, domain_claims)
+        await self._persist(verdict, score, domain_claims, user_id=user_id)
 
         return CheckResponse(
             id=str(uuid.uuid4()),
@@ -104,9 +106,10 @@ class VerificationService:
         verdict: Verdict,
         score: float,
         claims: list[Claim],
+        user_id: uuid.UUID | None = None,
     ) -> None:
         async with async_session() as session:
-            request_row = VerificationRequest(verdict=verdict.value, score=score)
+            request_row = VerificationRequest(user_id=user_id, verdict=verdict.value, score=score)
             session.add(request_row)
             await session.flush()
             for claim in claims:
