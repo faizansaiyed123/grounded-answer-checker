@@ -38,7 +38,6 @@ class VerificationService:
     ) -> CheckResponse:
         claim_texts = extract_claim_texts(request.answer)
 
-        # No verifiable claims -> cannot verify meaningfully.
         if not claim_texts:
             return CheckResponse(
                 id=str(uuid.uuid4()),
@@ -57,7 +56,6 @@ class VerificationService:
                 )
                 status = _parse_status(raw)
             except ProviderError:
-                # Provider failures are never reported as a successful verdict.
                 return CheckResponse(
                     id=str(uuid.uuid4()),
                     verdict=Verdict.UNABLE_TO_VERIFY,
@@ -77,7 +75,7 @@ class VerificationService:
         score = calculate_score(domain_claims)
         result = VerificationResult(
             id=str(uuid.uuid4()),
-            verdict=Verdict.PARTIALLY_GROUNDED,  # placeholder; calculate_verdict overrides
+            verdict=Verdict.PARTIALLY_GROUNDED,
             score=score,
             claims=domain_claims,
         )
